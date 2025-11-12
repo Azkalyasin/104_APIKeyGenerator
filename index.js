@@ -53,6 +53,28 @@ app.get("/generate", (req, res) => {
 });
 
 
+app.post("/verify", (req, res) => {
+  const { token } = req.body;
+  if (!token) {
+    return res.status(400).json({ valid: false, message: "Token tidak boleh kosong" });
+  }
+
+  const query = "SELECT * FROM tokens WHERE token = ?";
+  db.query(query, [token], (err, results) => {
+    if (err) {
+      console.error("Error saat verifikasi:", err);
+      return res.status(500).json({ valid: false, message: "Kesalahan server" });
+    }
+
+    if (results.length > 0) {
+      res.json({ valid: true, message: "✅ Token valid" });
+    } else {
+      res.json({ valid: false, message: "❌ Token tidak valid" });
+    }
+  });
+});
+
+
 
 
 

@@ -39,6 +39,20 @@ app.use(cors());
 app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, "public"))); // folder untuk index.html
 
+app.get("/generate", (req, res) => {
+  const token = crypto.randomBytes(16).toString("hex"); // 32 karakter
+  const query = "INSERT INTO tokens (token) VALUES (?)";
+
+  db.query(query, [token], (err) => {
+    if (err) {
+      console.error("Error saat menyimpan token:", err);
+      return res.status(500).json({ message: "❌ Gagal menyimpan token ke database" });
+    }
+    res.json({ message: "✅ Token berhasil dibuat dan disimpan", token });
+  });
+});
+
+
 
 
 
